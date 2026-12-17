@@ -1,0 +1,46 @@
+# ZimaOS Dashboard — import this in ZimaOS: App Store → Custom install → Import (docker compose).
+# Every host folder is mounted read-only; the dashboard cannot change anything on your system.
+name: zimaos-dashboard
+services:
+  zimaos-dashboard:
+    image: ghcr.io/ionut0291/zimaos-dashboard:latest
+    container_name: zimaos-dashboard
+    network_mode: host          # needed to read real network traffic and check app ports
+    restart: unless-stopped
+    environment:
+      PORT: "8890"
+    volumes:
+      - type: bind
+        source: /proc
+        target: /host/proc
+        read_only: true
+      - type: bind
+        source: /sys
+        target: /host/sys
+        read_only: true
+      - type: bind
+        source: /DATA
+        target: /host/DATA
+        read_only: true
+      - type: bind
+        source: /var/lib/casaos/apps
+        target: /host/apps
+        read_only: true
+x-casaos:
+  main: zimaos-dashboard
+  architectures:
+    - amd64
+    - arm64
+  author: Ionut0291
+  developer: Ionut0291
+  category: Utilities
+  icon: https://raw.githubusercontent.com/Ionut0291/zimaos-dashboard/main/icon.svg
+  index: /
+  port_map: "8890"
+  scheme: http
+  tagline:
+    en_US: Graphite & ember dashboard for ZimaOS
+  description:
+    en_US: Read-only dashboard showing storage, CPU, memory, network and the status of every ZimaOS app.
+  title:
+    en_US: ZimaOS Dashboard

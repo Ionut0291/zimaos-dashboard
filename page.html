@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zima Dashboard</title>
+<link rel="icon" href="/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B0D10;--panel:#13161B;--panel2:#1A1D23;--line:#1F232A;--line2:#2A2F37;--text:#E8EAED;--muted:#9AA3AE;--acc:#FF7A1A;--good:#3DDC97;--info:#5AA9FF;--warn:#FFC24B;--bad:#FF5C5C}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--acc);text-decoration:none}
+.wrap{max-width:1280px;margin:0 auto;padding:28px 24px 48px;display:flex;flex-direction:column;gap:22px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+.brand{display:flex;align-items:center;gap:14px;flex:1 1 300px}
+.logo{width:44px;height:44px;border-radius:12px}
+h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em}
+.sub{margin:3px 0 0;color:var(--muted);font-size:14px}
+.pill{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:12px;background:rgba(61,220,151,.1);border:1px solid rgba(61,220,151,.3);color:var(--good);font-size:13px;font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+.live{animation:p 2s ease-in-out infinite}@keyframes p{50%{opacity:.35}}
+.clock{font-family:'JetBrains Mono',monospace;font-size:15px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted)}
+.big{font-family:'JetBrains Mono',monospace;font-size:30px;font-weight:600}
+.big small{font-size:14px;color:var(--muted);font-weight:500}
+.ring{display:flex;gap:18px;align-items:center}
+.bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:#22262D}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+svg.spark{width:100%;height:46px;display:block}
+h2{margin:0;font-size:16px;font-weight:600}
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.app{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;align-items:center;gap:12px;color:var(--text);transition:border-color .15s,transform .15s;min-height:76px}
+a.app:hover{border-color:var(--acc);transform:translateY(-1px)}
+.app img{width:42px;height:42px;border-radius:11px;object-fit:contain;background:var(--panel2);padding:4px;flex:none}
+.app .n{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app .s{font-size:12px;display:flex;align-items:center;gap:6px;margin-top:3px}
+.app .meta{min-width:0;flex:1}
+.port{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted)}
+footer{font-size:12px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.live{animation:none}a.app{transition:none}a.app:hover{transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">
+    <img class="logo" src="/icon.svg" alt="">
+    <div><h1 id="host">ZimaBoard</h1><p class="sub" id="up">Loading…</p></div>
+  </div>
+  <span class="clock" id="clock"></span>
+  <span class="pill"><span class="dot live"></span><span id="appcount">Online</span></span>
+</header>
+
+<section class="grid" aria-label="System">
+  <div class="card">
+    <div class="ring">
+      <svg width="96" height="96" viewBox="0 0 100 100" role="img" aria-label="Storage used"><circle cx="50" cy="50" r="42" fill="none" stroke="#22262D" stroke-width="10"/><circle id="ringv" cx="50" cy="50" r="42" fill="none" stroke="#FF7A1A" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 264" transform="rotate(-90 50 50)"/><text id="ringt" x="50" y="56" text-anchor="middle" fill="#E8EAED" font-family="Inter" font-size="20" font-weight="700">–</text></svg>
+      <div><div class="row" style="justify-content:flex-start">Storage · DATA</div><div class="big" style="font-size:22px;white-space:nowrap" id="disk">–</div><div class="row" id="diskfree" style="justify-content:flex-start"></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row"><span>CPU</span><span id="temp"></span></div>
+    <div class="big" id="cpu">–</div>
+    <svg class="spark" viewBox="0 0 200 46" preserveAspectRatio="none" aria-hidden="true"><path id="cpuA" fill="rgba(255,122,26,.18)"/><path id="cpuL" fill="none" stroke="#FF7A1A" stroke-width="2"/></svg>
+    <div class="row" style="justify-content:flex-start" id="cpum"></div>
+  </div>
+  <div class="card">
+    <div class="row"><span>Memory</span><span id="memt"></span></div>
+    <div class="big" id="mem">–</div>
+    <div class="bar" aria-hidden="true"><div id="memu" style="background:#5AA9FF;width:0"></div><div id="memc" style="background:#9B8CFF;width:0"></div></div>
+    <div class="legend"><span><span style="color:#5AA9FF">●</span> In use</span><span><span style="color:#9B8CFF">●</span> Cache</span><span id="load"></span></div>
+  </div>
+  <div class="card">
+    <div class="row"><span>Network</span><span>live</span></div>
+    <div style="display:flex;gap:22px">
+      <div><div class="row">Down</div><div class="big" style="font-size:22px" id="rx">–</div></div>
+      <div><div class="row">Up</div><div class="big" style="font-size:22px" id="tx">–</div></div>
+    </div>
+    <svg class="spark" viewBox="0 0 200 46" preserveAspectRatio="none" aria-hidden="true"><path id="rxL" fill="none" stroke="#5AA9FF" stroke-width="2"/><path id="txL" fill="none" stroke="#9B8CFF" stroke-width="2"/></svg>
+  </div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:14px" aria-labelledby="ah">
+  <h2 id="ah">Apps</h2>
+  <div class="apps" id="apps"></div>
+</section>
+<footer>Read-only dashboard · refreshes every 2 seconds</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const fmtB=b=>{if(b==null)return'–';const u=['B','KB','MB','GB','TB'];let i=0;while(b>=1024&&i<4){b/=1024;i++}return(b>=100||i==0?b.toFixed(0):b.toFixed(1))+' '+u[i]};
+const fmtR=b=>fmtB(b)+'/s';
+function spark(arr,max){if(!arr.length)return['',''];const n=arr.length,w=200,h=44;const pts=arr.map((v,i)=>[(n<2?0:i*w/(n-1)),h-(Math.min(v,max)/max)*(h-4)]);const l='M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L');return[l,l+` L${w} 46 L0 46 Z`]}
+function upt(s){const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return(d?d+' days, ':'')+h+' h '+m+' min'}
+function tick(){$('clock').textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}
+let built='';
+async function load(){
+  try{
+    const s=await fetch('/api/stats',{cache:'no-store'}).then(r=>r.json());
+    $('host').textContent=s.host||'ZimaBoard';
+    $('up').textContent='Up '+upt(s.uptime);
+    if(s.data){const p=s.data.used/s.data.total*100;$('ringv').setAttribute('stroke-dasharray',(p*2.64).toFixed(1)+' 264');$('ringt').textContent=Math.round(p)+'%';$('disk').innerHTML=fmtB(s.data.used)+' <small>/ '+fmtB(s.data.total)+'</small>';$('diskfree').textContent=fmtB(s.data.total-s.data.used)+' free';}
+    $('cpu').innerHTML=s.cpu_now.toFixed(0)+'<small>%</small>';
+    $('temp').textContent=s.temp?Math.round(s.temp)+' °C':'';
+    $('cpum').textContent=(s.cpu_model||'').replace(/\(R\)|\(TM\)|CPU/g,'').replace(/\s+/g,' ').trim()+' · '+s.cores+' cores';
+    const [cl,ca]=spark(s.cpu,100);$('cpuL').setAttribute('d',cl);$('cpuA').setAttribute('d',ca);
+    const m=s.mem;$('mem').innerHTML=fmtB(m.used).replace(' ',' <small>')+'</small>';$('memt').textContent=fmtB(m.total);
+    $('memu').style.width=(m.used/m.total*100)+'%';$('memc').style.width=(Math.min(m.cached,m.total-m.used)/m.total*100)+'%';
+    $('load').textContent='Load '+s.load.join(' · ');
+    $('rx').textContent=fmtR(s.rx_now);$('tx').textContent=fmtR(s.tx_now);
+    const mx=Math.max(1,...s.rx,...s.tx);$('rxL').setAttribute('d',spark(s.rx,mx)[0]);$('txL').setAttribute('d',spark(s.tx,mx)[0]);
+    const apps=s.apps||[];const run=apps.filter(a=>a.running).length;
+    const known=apps.some(a=>a.running===true||a.running===false);$('appcount').textContent=!apps.length?'Online':known?(run+' of '+apps.length+' apps running'):(apps.length+' apps');
+    const key=JSON.stringify(apps);
+    if(key!==built){built=key;const host=location.hostname;
+      $('apps').innerHTML=apps.map(a=>{const st=a.running===null||a.running===undefined?['Installed','#9AA3AE']:a.running?['Running','#3DDC97']:['Stopped','#FF5C5C'];
+        const href=a.port?`${a.scheme}://${host}:${a.port}${a.index||'/'}`:'';
+        const icon=a.icon?`<img src="${a.icon.replace(/"/g,'')}" alt="" loading="lazy" onerror="this.src='/icon.svg'">`:`<img src="/icon.svg" alt="">`;
+        const inner=`${icon}<div class="meta"><div class="n"></div><div class="s" style="color:${st[1]}"><span class="dot"></span>${st[0]}${a.port?` <span class="port">:${a.port}</span>`:''}</div></div>`;
+        return href?`<a class="app" href="${href}" target="_blank" rel="noopener">${inner}</a>`:`<div class="app">${inner}</div>`}).join('');
+      [...document.querySelectorAll('.app .n')].forEach((el,i)=>el.textContent=apps[i].title);
+    }
+  }catch(e){$('up').textContent='Reconnecting…'}
+}
+tick();setInterval(tick,10000);load();setInterval(load,2000);
+</script>
+</body>
+</html>
