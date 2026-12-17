@@ -26,6 +26,7 @@ h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .row{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted)}
 .big{font-family:'JetBrains Mono',monospace;font-size:30px;font-weight:600}
+.big{white-space:nowrap}
 .big small{font-size:14px;color:var(--muted);font-weight:500}
 .ring{display:flex;gap:18px;align-items:center}
 .bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:#22262D}
@@ -58,7 +59,7 @@ footer{font-size:12px;color:var(--muted)}
 <section class="grid" aria-label="System">
   <div class="card">
     <div class="ring">
-      <svg width="96" height="96" viewBox="0 0 100 100" role="img" aria-label="Storage used"><circle cx="50" cy="50" r="42" fill="none" stroke="#22262D" stroke-width="10"/><circle id="ringv" cx="50" cy="50" r="42" fill="none" stroke="#FF7A1A" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 264" transform="rotate(-90 50 50)"/><text id="ringt" x="50" y="56" text-anchor="middle" fill="#E8EAED" font-family="Inter" font-size="20" font-weight="700">–</text></svg>
+      <svg width="96" height="96" viewBox="0 0 100 100" role="img" aria-label="Storage used" style="flex:none"><circle cx="50" cy="50" r="42" fill="none" stroke="#22262D" stroke-width="10"/><circle id="ringv" cx="50" cy="50" r="42" fill="none" stroke="#FF7A1A" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 264" transform="rotate(-90 50 50)"/><text id="ringt" x="50" y="56" text-anchor="middle" fill="#E8EAED" font-family="Inter" font-size="20" font-weight="700">–</text></svg>
       <div><div class="row" style="justify-content:flex-start">Storage · DATA</div><div class="big" style="font-size:22px;white-space:nowrap" id="disk">–</div><div class="row" id="diskfree" style="justify-content:flex-start"></div></div>
     </div>
   </div>
@@ -77,8 +78,8 @@ footer{font-size:12px;color:var(--muted)}
   <div class="card">
     <div class="row"><span>Network</span><span>live</span></div>
     <div style="display:flex;gap:22px">
-      <div><div class="row">Down</div><div class="big" style="font-size:22px" id="rx">–</div></div>
-      <div><div class="row">Up</div><div class="big" style="font-size:22px" id="tx">–</div></div>
+      <div><div class="row">Down</div><div class="big" style="font-size:20px" id="rx">–</div></div>
+      <div><div class="row">Up</div><div class="big" style="font-size:20px" id="tx">–</div></div>
     </div>
     <svg class="spark" viewBox="0 0 200 46" preserveAspectRatio="none" aria-hidden="true"><path id="rxL" fill="none" stroke="#5AA9FF" stroke-width="2"/><path id="txL" fill="none" stroke="#9B8CFF" stroke-width="2"/></svg>
   </div>
@@ -103,7 +104,7 @@ async function load(){
     const s=await fetch('/api/stats',{cache:'no-store'}).then(r=>r.json());
     $('host').textContent=s.host||'ZimaBoard';
     $('up').textContent='Up '+upt(s.uptime);
-    if(s.data){const p=s.data.used/s.data.total*100;$('ringv').setAttribute('stroke-dasharray',(p*2.64).toFixed(1)+' 264');$('ringt').textContent=Math.round(p)+'%';$('disk').innerHTML=fmtB(s.data.used)+' <small>/ '+fmtB(s.data.total)+'</small>';$('diskfree').textContent=fmtB(s.data.total-s.data.used)+' free';}
+    if(s.data){const p=s.data.used/s.data.total*100;$('ringv').setAttribute('stroke-dasharray',(p*2.64).toFixed(1)+' 264');$('ringt').textContent=Math.round(p)+'%';$('disk').textContent=fmtB(s.data.used);$('diskfree').textContent='of '+fmtB(s.data.total)+' · '+fmtB(s.data.total-s.data.used)+' free';}
     $('cpu').innerHTML=s.cpu_now.toFixed(0)+'<small>%</small>';
     $('temp').textContent=s.temp?Math.round(s.temp)+' °C':'';
     $('cpum').textContent=(s.cpu_model||'').replace(/\(R\)|\(TM\)|CPU/g,'').replace(/\s+/g,' ').trim()+' · '+s.cores+' cores';

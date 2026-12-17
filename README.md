@@ -3,6 +3,12 @@
 A modern, read-only dashboard interface for **ZimaOS**, styled in graphite and ember orange.
 It runs as a normal ZimaOS app and gets its own tile on the ZimaOS desktop.
 
+![ZimaOS Dashboard on desktop](docs/desktop.png)
+
+<p align="center"><img src="docs/mobile.png" alt="ZimaOS Dashboard on a phone" width="300"></p>
+
+<sub>Screenshots taken from a ZimaBoard 2 (Intel N150, 8 GB) running ZimaOS 1.8.1.</sub>
+
 ## What it shows
 
 - **Storage**: used and free space on `/DATA`, as a ring
